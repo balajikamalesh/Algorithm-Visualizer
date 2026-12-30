@@ -24,15 +24,15 @@
 			<input type="range" min="10" max="500" id="changeSize" value="30" class="toolbar-item-range">
 		</div>
 		<div id="sort-list">
-			<div class="algorithmButton" onclick="bubbleSort(10);">Bubble</div>
-			<div class="algorithmButton" onclick="selectionSort(10);">Selection</div>
-			<div class="algorithmButton" onclick="quickSort(10);">Quick</div>
-			<div class="algorithmButton" onclick="insertionSort(10);">Insertion</div>
-			<div class="algorithmButton" onclick="cocktailSort(10);">Cocktail</div>
+			<div class="algorithmButton" data-algorithm="bubble">Bubble</div>
+			<div class="algorithmButton" data-algorithm="selection">Selection</div>
+			<div class="algorithmButton" data-algorithm="quick">Quick</div>
+			<div class="algorithmButton" data-algorithm="insertion">Insertion</div>
+			<div class="algorithmButton" data-algorithm="cocktail">Cocktail</div>
 		</div>
 		<div id="search-list">
-			<div class="algorithmButton" onclick="linearSearch(searchInputValue)">Linear Search</div>
-			<div class="algorithmButton" onclick="binarySearch(searchInputValue)">Binary Search</div>
+			<div class="algorithmButton" data-algorithm="linear">Linear Search</div>
+			<div class="algorithmButton" data-algorithm="binary">Binary Search</div>
 		</div>
 	</div>
 	<section class="search-section">
@@ -53,8 +53,22 @@
 	</section>
 	<section id="warning"></section>
 	<section id="data-container"></section>
+	<div id="playback" role="group" aria-label="Playback">
+		<button type="button" id="stepBack" aria-label="Step back" title="Step back" disabled>
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5v14L9.5 12z" /></svg>
+		</button>
+		<button type="button" id="playPause" aria-label="Play" title="Play" disabled>
+			<svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L20 12z" /></svg>
+			<svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z" /></svg>
+		</button>
+		<button type="button" id="stepForward" aria-label="Step forward" title="Step forward" disabled>
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5H18v14h-2.5zM5 5v14l9.5-7z" /></svg>
+		</button>
+		<input type="range" id="scrubber" min="0" max="0" value="0" aria-label="Position in the run" disabled>
+		<span id="stepLabel">0 / 0</span>
+	</div>
 	<div id="run-status">
-		<section id="result" class="resultStyle"></section>
+		<section id="result" class="resultStyle" role="status"></section>
 		<dl id="stats">
 			<div class="stat">
 				<dt>Comparisons</dt>
@@ -79,19 +93,21 @@
 		</div>
 		<div class="info-code">
 			<pre id="pseudocode"></pre>
-			<p class="info-hint">Lower the sorting speed to follow each line.</p>
+			<p class="info-hint">Pause and step through, or lower the sorting speed, to follow each line.</p>
 		</div>
 	</section>
 
 	<script src="src/utilityFunctions.js" defer></script>
 	<script src="src/insights.js" defer></script>
+	<script src="src/recorder.js" defer></script>
 	<script src="src/quicksort.js" defer></script>
 	<script src="src/cocktailsort.js" defer></script>
 	<script src="src/insertionsort.js" defer></script>
-	<script src="src/sliderEvent.js" defer></script>
 	<script src="src/bubblesort.js" defer></script>
 	<script src="src/selectionsort.js" defer></script>
 	<script src="src/searching.js" defer></script>
+	<script src="src/player.js" defer></script>
+	<script src="src/sliderEvent.js" defer></script>
 </body>
 
 </html>

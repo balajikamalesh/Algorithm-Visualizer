@@ -1,5 +1,5 @@
 // Live stats and the info panel (description, complexity, pseudocode).
-// Pseudocode lines are [key, text]; algorithms highlight a line by its key.
+// Pseudocode lines are [key, text]; recorded steps refer to a line by its key.
 const ALGORITHM_INFO = {
   bubble: {
     name: "Bubble Sort",
@@ -79,6 +79,7 @@ const ALGORITHM_INFO = {
   },
   linear: {
     name: "Linear Search",
+    isSearch: true,
     description:
       "Checks each bar in turn until it finds the target or runs out of bars. It works on bars in any order.",
     complexity: { best: "O(1)", average: "O(n)", worst: "O(n)", space: "O(1)" },
@@ -91,6 +92,7 @@ const ALGORITHM_INFO = {
   },
   binary: {
     name: "Binary Search",
+    isSearch: true,
     description:
       "Checks the middle bar and discards the half that cannot contain the target. The bars must be sorted, so a quick sort runs first; these counts cover the search only.",
     complexity: { best: "O(1)", average: "O(log n)", worst: "O(log n)", space: "O(1)" },
@@ -112,52 +114,18 @@ const comparisonCountEl = document.getElementById("comparisonCount");
 const swapCountEl = document.getElementById("swapCount");
 const infoPanel = document.getElementById("info-panel");
 
-let comparisonCount = 0;
-let swapCount = 0;
 let codeLines = new Map();
 let activeCodeLine = null;
 
-// Call at the start of every run: resets the counts and shows the algorithm's details
-function startRun(algorithmKey) {
-  resetStats();
-  showAlgorithmInfo(ALGORITHM_INFO[algorithmKey]);
-}
-
-function resetStats() {
-  comparisonCount = 0;
-  swapCount = 0;
-  comparisonCountEl.textContent = "0";
-  swapCountEl.textContent = "0";
-  highlightLine(null);
-}
-
-function countComparison() {
-  comparisonCount += 1;
-  comparisonCountEl.textContent = comparisonCount.toLocaleString();
-}
-
-function countSwap() {
-  swapCount += 1;
-  swapCountEl.textContent = swapCount.toLocaleString();
+function showStats(comparisons, swaps) {
+  comparisonCountEl.textContent = comparisons.toLocaleString();
+  swapCountEl.textContent = swaps.toLocaleString();
 }
 
 function highlightLine(key) {
   activeCodeLine?.classList.remove("active");
   activeCodeLine = codeLines.get(key) ?? null;
   activeCodeLine?.classList.add("active");
-}
-
-// Highlights a line and, below full speed, pauses so it can be read
-async function step(key, minimumPause = 0) {
-  highlightLine(key);
-
-  const speed = Number(sortSpeedValue);
-  const pause = speed >= 10 ? 0 : ANIMATION_DURATION / (speed * speed);
-  const duration = Math.max(pause, minimumPause);
-
-  if (duration > 0) {
-    await delayAnimation(duration);
-  }
 }
 
 function showAlgorithmInfo(info) {

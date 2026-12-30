@@ -1,68 +1,20 @@
-async function insertionSort(delay) {
-  let blocks = document.querySelectorAll(".block");
+function recordInsertionSort(recorder) {
+  const { values } = recorder;
+  recorder.startPhase("insertion");
 
-  if (blocks.length > 250) {
-    delay = delay / 8;
-  }
+  for (let i = 1; i < values.length; i++) {
+    recorder.step("outer", [i]);
 
-  // disable menu
-  disableMenu();
-  startRun("insertion");
+    for (let j = i; j > 0; j--) {
+      recorder.compare("compare", j, j - 1);
 
-  // reset results section
-  const result = document.getElementById("result");
-  result.innerHTML = '';
-
-  // check if the array is sorted
-  const arr = Array.from(blocks, block => getValue(block));
-
-  if (isSorted(arr)) {
-    const res = document.createElement('h3');
-    res.innerHTML = 'Array is already Sorted!!!';
-    result.appendChild(res);
-
-    // enable menu
-    enableMenu();
-  } else {
-    const res = document.createElement('h3');
-    res.innerHTML = 'Insertion Sorting Started...';
-    result.appendChild(res);
-
-    const start = performance.now();
-
-    for (let i = 1; i < blocks.length; i++) {
-      await step("outer");
-
-      for (let j = i; j > 0; j--) {
-        highlightBlocks(blocks[j], blocks[j - 1], "#FF4949");
-        countComparison();
-        await step("compare");
-
-        if (getValue(blocks[j]) >= getValue(blocks[j - 1])) {
-          highlightBlocks(blocks[j], blocks[j - 1], "#58B7FF");
-          break;
-        }
-
-        await delayAnimation(2 * delay);
-
-        highlightLine("swap");
-        await swap(blocks[j], blocks[j - 1]);
-        blocks = document.querySelectorAll(".block");
-
-        highlightBlocks(blocks[j], blocks[j - 1], "#58B7FF");
+      if (values[j] >= values[j - 1]) {
+        break;
       }
+
+      recorder.swap("swap", j, j - 1);
     }
-
-    highlightLine(null);
-    highlightSortedBlocks(blocks);
-
-    res.innerHTML += ' Sorting Complete!!';
-    const end = performance.now();
-    const time = document.createElement('p');
-    time.innerHTML = `Time taken: ${((end - start) / 1000).toFixed(4)} Sec `;
-    res.appendChild(time);
-
-    // enable menu and remove highlight
-    enableMenu();
   }
+
+  recorder.finishSort();
 }
