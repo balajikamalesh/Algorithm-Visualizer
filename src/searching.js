@@ -34,9 +34,6 @@ async function linearSearch(num) {
   result.appendChild(res);
 
   var foundIndex = -1;
-  for (var i = 0; i < algos.length; i++) {
-    algos[i].className += " disableClick";
-  }
 
   var start = performance.now();
   for (let i = 0; i < blocks.length - 1; i += 1) {
