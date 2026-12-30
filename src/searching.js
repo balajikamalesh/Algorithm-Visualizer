@@ -1,172 +1,54 @@
-var searchInput = document.getElementById("search");
-var searchInputValue = -1;
+// Both searches return the position of the target, or -1
+function recordLinearSearch(recorder, target) {
+  const { values } = recorder;
+  recorder.startPhase("linear");
 
-searchInput.addEventListener("input", function () {
-  searchInputValue = this.value;
-});
+  for (let i = 0; i < values.length; i++) {
+    recorder.compare("compare", i);
 
-async function linearSearch(num) {
-  if (num == -1) {
-    searchInput.style.border = "1px solid red";
-    var current = document.getElementsByClassName("highlight");
-    if (current.length > 0) {
-      current[0].className = current[0].className.replace(" highlight", "");
+    if (values[i] === target) {
+      recorder.step("found", [], { found: i });
+      return i;
     }
-    return;
   }
-  searchInput.style.border = "";
 
-  let blocks = document.querySelectorAll(".block");
-  startRun("linear");
-
-  // disable menu
-  document.getElementById("changeSize").disabled = true;
-  for (var i = 0; i < algos.length; i++) {
-    algos[i].className += " disableClick";
-  }
-  document.getElementById("genBlocks").disabled = true;
-
-  // reset result section
-  document.getElementById("result").innerHTML = "";
-  let result = document.getElementById("result");
-  let res = document.createElement("h3");
-
-  res.innerHTML = "Linear Searching Started...";
-  result.appendChild(res);
-
-  var foundIndex = -1;
-
-  var start = performance.now();
-  for (let i = 0; i < blocks.length - 1; i += 1) {
-    blocks[i].style.backgroundColor = "#FF4949";
-    var value = getValue(blocks[i]);
-    countComparison();
-    highlightLine("compare");
-    await new Promise((resolve) =>
-      setTimeout(() => {
-        resolve();
-      }, 250)
-    );
-    if (value == num) {
-      foundIndex = i;
-      highlightLine("found");
-      blocks[i].style.backgroundColor = "#13CE66";
-      break;
-    }
-    blocks[i].style.backgroundColor = "#58b7ff";
-  }
-  var end = performance.now();
-  let time = document.createElement("p");
-  if (foundIndex == -1) highlightLine("missing");
-
-  if (foundIndex != -1)
-    time.innerHTML = `Element found at index ${foundIndex} <br> Time taken: ${
-      (end - start) / 1000
-    } Sec`;
-  else time.innerHTML = `Element not found`;
-
-  res.appendChild(time);
-  //enable menu
-  current = document.getElementsByClassName("highlight");
-  if (current.length > 0) {
-    current[0].className = current[0].className.replace(" highlight", "");
-  }
-  for (var k = 0; k < algos.length; k++) {
-    algos[k].className = algos[k].className.replace("disableClick", "");
-  }
-  document.getElementById("changeSize").disabled = false;
-  document.getElementById("genBlocks").disabled = false;
+  recorder.step("missing");
+  return -1;
 }
 
-async function binarySearch(num) {
-  if (num == -1) {
-    searchInput.style.border = "1px solid red";
-    var current = document.getElementsByClassName("highlight");
-    if (current.length > 0) {
-      current[0].className = current[0].className.replace(" highlight", "");
-    }
-    return;
+function recordBinarySearch(recorder, target) {
+  const { values } = recorder;
+
+  if (!isSorted(values)) {
+    recordQuickSort(recorder);
   }
-  searchInput.style.border = "";
 
-  await quickSort(1);
-  startRun("binary");
-  let blocks = document.querySelectorAll(".block");
-  blocks.forEach(function (el, index) {
-    blocks[index].style.backgroundColor = "#58b7ff";
-  });
-  // disable menu
-  document.getElementById("changeSize").disabled = true;
-  for (var i = 0; i < algos.length; i++) {
-    algos[i].className += " disableClick";
-  }
-  document.getElementById("genBlocks").disabled = true;
+  recorder.startPhase("binary");
 
-  let result = document.getElementById("result");
-  let res = document.createElement("h3");
-  res.innerHTML = "Binary Searching Started...";
-  result.appendChild(res);
-  var foundIndex = -1;
-  var start = performance.now();
+  let low = 0;
+  let high = values.length - 1;
 
-  var l = 0;
-  var r = blocks.length - 1;
-  while (l <= r) {
-    blocks[l].style.backgroundColor = "#FF4949";
-    blocks[r].style.backgroundColor = "#FF4949";
-    var m = Math.floor(l + (r - l) / 2);
-    await step("mid", 150);
-    countComparison();
-    highlightLine("equal");
-    await new Promise((resolve) =>
-      setTimeout(() => {
-        resolve();
-      }, 250)
-    );
-    if (getValue(blocks[m]) == num) {
-      blocks[m].style.backgroundColor = "#13CE66";
-      foundIndex = m;
-      highlightLine("found");
-      if (m == l && m != r) blocks[r].style.backgroundColor = "#58b7ff";
-      if (m == r && m != l) blocks[l].style.backgroundColor = "#58b7ff";
-      if (m != r && m != l) {
-        blocks[r].style.backgroundColor = "#58b7ff";
-        blocks[l].style.backgroundColor = "#58b7ff";
-      }
-      break;
+  while (low <= high) {
+    const middle = Math.floor((low + high) / 2);
+    recorder.step("mid", [low, high]);
+    recorder.compare("equal", middle);
+
+    if (values[middle] === target) {
+      recorder.step("found", [], { found: middle });
+      return middle;
     }
-    countComparison();
-    await step("less", 150);
-    if (getValue(blocks[m]) < num) {
-      await step("right", 150);
-      blocks[l].style.backgroundColor = "#58b7ff";
-      l = m + 1;
+
+    recorder.compare("less", middle);
+
+    if (values[middle] < target) {
+      low = middle + 1;
+      recorder.step("right", low <= high ? [low, high] : []);
     } else {
-      await step("left", 150);
-      blocks[r].style.backgroundColor = "#58b7ff";
-      r = m - 1;
+      high = middle - 1;
+      recorder.step("left", low <= high ? [low, high] : []);
     }
   }
-  var end = performance.now();
-  let time = document.createElement("p");
-  if (foundIndex == -1) highlightLine("missing");
 
-  if (foundIndex != -1)
-    time.innerHTML = `Element found at index ${foundIndex} <br> Time taken: ${(
-      (end - start) /
-      1000
-    ).toFixed(4)} Sec`;
-  else time.innerHTML = `Element not found`;
-
-  res.appendChild(time);
-  //enable menu
-  current = document.getElementsByClassName("highlight");
-  if (current.length > 0) {
-    current[0].className = current[0].className.replace(" highlight", "");
-  }
-  for (var k = 0; k < algos.length; k++) {
-    algos[k].className = algos[k].className.replace("disableClick", "");
-  }
-  document.getElementById("changeSize").disabled = false;
-  document.getElementById("genBlocks").disabled = false;
+  recorder.step("missing");
+  return -1;
 }

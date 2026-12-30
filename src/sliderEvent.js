@@ -1,7 +1,6 @@
 const slider = document.getElementById("changeSize");
 const container = document.getElementById("data-container");
 const warningContainer = document.getElementById("warning");
-const resultContainer = document.querySelector("#result");
 
 let dataset = [];
 
@@ -24,9 +23,7 @@ function debounce(func, delay) {
 
 function generateBlockUtil() {
   container.innerHTML = '';
-  resultContainer.innerHTML = '';
   warningContainer.innerHTML = '';
-  resetStats();
 
   if (slider.value > 150) {
     showWarning("Dataset size is very high. Quick sort recommended!");
@@ -41,18 +38,20 @@ function generateBlocks(num = 45) {
 
   const fragment = document.createDocumentFragment();
 
-  dataset.forEach((value, i) => {
+  dataset.forEach((value) => {
     const block = document.createElement("div");
     block.classList.add("block");
     block.setAttribute('block-value', value);
 
     const heightMultiplier = calculateHeightMultiplier(num);
-    setBlockStyles(block, value, num, i, heightMultiplier);
+    setBlockStyles(block, value, heightMultiplier);
 
     fragment.append(block);
   });
 
+  container.classList.toggle("dense", num > 150);
   container.append(fragment);
+  loadBars(getAllBlocks());
 }
 
 function calculateHeightMultiplier(num) {
@@ -64,12 +63,9 @@ function calculateHeightMultiplier(num) {
   else return 0.5;
 }
 
-function setBlockStyles(block, value, num, index, heightMultiplier) {
+function setBlockStyles(block, value, heightMultiplier) {
   block.style.height = `${value * heightMultiplier}px`;
-  block.style.width = `${900 / num}px`;
-  block.style.left = `${index * (900 / num)}px`;
-  block.style.marginLeft = '0.5px';
-  block.style.marginRight = '0.5px';
+  block.style.width = `${100 / dataset.length}%`;
 }
 
 function showWarning(message) {
