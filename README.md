@@ -9,6 +9,8 @@ A lightweight, browser-based visualizer that demonstrates common sorting and sea
 - Visualizes multiple algorithms: Bubble Sort, Cocktail Sort, Insertion Sort, Selection Sort, Quick Sort, and Searching.
 - Interactive slider to control array size and animation speed.
 - Step-by-step visual animation of comparisons and swaps.
+- Live comparison and swap counts.
+- Info panel with a description, complexity and pseudocode that highlights the current line.
 - No build tooling — works in any modern browser.
 
 ---
@@ -32,6 +34,7 @@ Open `index.html` in your browser (double-click or serve with a simple HTTP serv
   - `bubblesort.js`
   - `cocktailsort.js`
   - `insertionsort.js`
+  - `insights.js` — live stats and info panel
   - `quicksort.js`
   - `searching.js`
   - `selectionsort.js`

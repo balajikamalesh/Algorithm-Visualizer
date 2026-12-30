@@ -3,6 +3,7 @@ async function selectionSort(delay) {
 
   // disable menu
   disableMenu();
+  startRun("selection");
 
   // reset results section
   document.getElementById("result").innerHTML = '';
@@ -25,11 +26,14 @@ async function selectionSort(delay) {
 
     const start = performance.now();
     for (let i = 0; i < blocks.length - 1; i += 1) {
+      await step("outer");
       let min_idx = i;
       for (let j = i + 1; j < blocks.length; j += 1) {
         blocks[j].style.backgroundColor = "#FF4949";
         blocks[min_idx].style.backgroundColor = "#FF4949";
 
+        countComparison();
+        await step("compare");
         await new Promise(resolve =>
           setTimeout(() => {
             resolve();
@@ -40,6 +44,8 @@ async function selectionSort(delay) {
         const value2 = getValue(blocks[min_idx]);
 
         if (value1 < value2) {
+          await step("update");
+          blocks[min_idx].style.backgroundColor = "#58B7FF";
           min_idx = j;
         }
 
@@ -47,11 +53,13 @@ async function selectionSort(delay) {
         blocks[min_idx].style.backgroundColor = "#58B7FF";
       }
 
+      highlightLine("swap");
       await swap(blocks[i], blocks[min_idx]);
       blocks = document.querySelectorAll(".block");
       blocks[i].style.backgroundColor = "#13CE66";
     }
 
+    highlightLine(null);
     blocks[blocks.length - 1].style.backgroundColor = "#13CE66";
     res.innerHTML = res.innerHTML + ` Sorting Complete!!`;
     const end = performance.now();

@@ -8,6 +8,11 @@ const COLORS = {
 const ANIMATION_DURATION = 250; // ms
 
 async function swap(el1, el2) {
+  // Swapping a bar with itself moves nothing, so it is not counted
+  if (el1 !== el2) {
+    countSwap();
+  }
+
   const duration = ANIMATION_DURATION / (sortSpeedValue * sortSpeedValue);
   
   //replaced previous logic of swapping with transform for better performance
@@ -36,7 +41,7 @@ function disableMenu() {
   const elements = [
     document.getElementById("changeSize"),
     document.getElementById("genBlocks"),
-    ...document.querySelectorAll('.algo-button') // More semantic selector
+    ...document.querySelectorAll('.algorithmButton')
   ];
   
   elements.forEach(el => {
@@ -52,7 +57,7 @@ function enableMenu() {
   const elements = [
     document.getElementById("changeSize"),
     document.getElementById("genBlocks"),
-    ...document.querySelectorAll('.algo-button')
+    ...document.querySelectorAll('.algorithmButton')
   ];
   
   elements.forEach(el => {

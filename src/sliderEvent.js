@@ -26,6 +26,7 @@ function generateBlockUtil() {
   container.innerHTML = '';
   resultContainer.innerHTML = '';
   warningContainer.innerHTML = '';
+  resetStats();
 
   if (slider.value > 150) {
     showWarning("Dataset size is very high. Quick sort recommended!");

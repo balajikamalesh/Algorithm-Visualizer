@@ -7,6 +7,7 @@ async function insertionSort(delay) {
 
   // disable menu
   disableMenu();
+  startRun("insertion");
 
   // reset results section
   const result = document.getElementById("result");
@@ -30,11 +31,21 @@ async function insertionSort(delay) {
     const start = performance.now();
 
     for (let i = 1; i < blocks.length; i++) {
-      for (let j = i; j > 0 && getValue(blocks[j]) < getValue(blocks[j - 1]); j--) {
+      await step("outer");
+
+      for (let j = i; j > 0; j--) {
         highlightBlocks(blocks[j], blocks[j - 1], "#FF4949");
+        countComparison();
+        await step("compare");
+
+        if (getValue(blocks[j]) >= getValue(blocks[j - 1])) {
+          highlightBlocks(blocks[j], blocks[j - 1], "#58B7FF");
+          break;
+        }
 
         await delayAnimation(2 * delay);
 
+        highlightLine("swap");
         await swap(blocks[j], blocks[j - 1]);
         blocks = document.querySelectorAll(".block");
 
@@ -42,6 +53,7 @@ async function insertionSort(delay) {
       }
     }
 
+    highlightLine(null);
     highlightSortedBlocks(blocks);
 
     res.innerHTML += ' Sorting Complete!!';

@@ -7,6 +7,7 @@ async function quickSort(delay) {
 
   // disable menu
   disableMenu();
+  startRun("quick");
 
   // reset results section
   document.getElementById("result").innerHTML = '';
@@ -34,11 +35,14 @@ async function quickSort(delay) {
       const h = stack.pop();
       const l = stack.pop();
 
+      await step("range");
+
       let p;
       const x = getValue(blocks[h]);
       let i = l - 1;
 
       blocks[h].style.backgroundColor = "#FF4949";
+      await step("pivot");
       await new Promise(resolve =>
         setTimeout(() => {
           resolve();
@@ -47,9 +51,16 @@ async function quickSort(delay) {
       blocks[h].style.backgroundColor = "#58B7FF";
 
       for (let j = l; j <= h - 1; j++) {
+        const bar = blocks[j];
+        const barColor = bar.style.backgroundColor;
+        bar.style.backgroundColor = "#FF4949";
+        countComparison();
+        await step("compare");
+        bar.style.backgroundColor = barColor;
 
-        if (getValue(blocks[j]) <= x) {
+        if (getValue(bar) <= x) {
           i++;
+          highlightLine("swap");
           await swap(blocks[i], blocks[j]);
           blocks = document.querySelectorAll(".block");
         }
@@ -58,6 +69,7 @@ async function quickSort(delay) {
       blocks[i + 1].style.backgroundColor = "#FF4949";
       blocks[h].style.backgroundColor = "#FF4949";
 
+      highlightLine("place");
       await swap(blocks[i + 1], blocks[h]);
       blocks = document.querySelectorAll(".block");
 
@@ -78,6 +90,7 @@ async function quickSort(delay) {
         blocks[h - 1].style.backgroundColor = "#13CE66";
       }
       p = i + 1;
+      await step("split");
 
       if (p - 1 > l) {
         stack.push(l);
@@ -90,6 +103,7 @@ async function quickSort(delay) {
       }
     }
 
+    highlightLine(null);
     res.innerHTML = res.innerHTML + ` Sorting Complete!!`;
     const end = performance.now();
     const time = document.createElement('p');
