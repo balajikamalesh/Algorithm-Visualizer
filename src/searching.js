@@ -36,7 +36,7 @@ async function linearSearch(num) {
   var foundIndex = -1;
 
   var start = performance.now();
-  for (let i = 0; i < blocks.length - 1; i += 1) {
+  for (let i = 0; i < blocks.length; i += 1) {
     blocks[i].style.backgroundColor = "#FF4949";
     var value = getValue(blocks[i]);
     await new Promise((resolve) =>
