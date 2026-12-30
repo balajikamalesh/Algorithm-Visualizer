@@ -6,6 +6,7 @@ async function cocktailSort(delay) {
   
       // disable menu
       disableMenu();
+      startRun("cocktail");
   
       // reset results section
       document.getElementById("result").innerHTML = '';
@@ -39,15 +40,19 @@ async function cocktailSort(delay) {
               
                 while (swapped) { 
                     swapped = false; 
+                    await step("outer");
             
                     for (var i = start; i < end; i++) { 
                         blocks[i].style.backgroundColor = "#FF4949";
+                        countComparison();
+                        await step("compareForward");
                         if (getValue(blocks[i]) > getValue(blocks[i+1])) { 
                             await new Promise(resolve =>
                                 setTimeout(() => {
                                     resolve();
                                 }, 0.01*delay)
                             );
+                            highlightLine("swapForward");
                             await swap(blocks[i], blocks[i + 1]); 
                             blocks = document.querySelectorAll(".block");
                             swapped = true; 
@@ -55,6 +60,7 @@ async function cocktailSort(delay) {
                         blocks[i].style.backgroundColor = "#58B7FF";
                     } 
             
+                    await step("check");
                     if (!swapped) 
                         break; 
                     
@@ -68,15 +74,19 @@ async function cocktailSort(delay) {
             
                     blocks[end].style.backgroundColor = "#13CE66";
                     --end; 
+                    await step("shrinkEnd");
             
                     for (var j = end - 1; j >= start; j--) { 
                         blocks[j].style.backgroundColor = "#FF4949";
+                        countComparison();
+                        await step("compareBackward");
                         if (getValue(blocks[j]) > getValue(blocks[j+1])) { 
                             await new Promise(resolve =>
                                 setTimeout(() => {
                                     resolve();
                                 }, 0.01*delay)
                             );
+                            highlightLine("swapBackward");
                             await swap(blocks[j], blocks[j + 1]); 
                             blocks = document.querySelectorAll(".block");
                             swapped = true; 
@@ -86,7 +96,9 @@ async function cocktailSort(delay) {
             
                     blocks[start].style.backgroundColor = "#13CE66";
                     ++start; 
+                    await step("shrinkStart");
                 } 
+                highlightLine(null);
                 blocks.forEach(function(el,index){
                     blocks[blocks.length -1 - index].style.backgroundColor = "#13CE66";
                 })

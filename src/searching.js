@@ -17,6 +17,7 @@ async function linearSearch(num) {
   searchInput.style.border = "";
 
   let blocks = document.querySelectorAll(".block");
+  startRun("linear");
 
   // disable menu
   document.getElementById("changeSize").disabled = true;
@@ -39,6 +40,8 @@ async function linearSearch(num) {
   for (let i = 0; i < blocks.length - 1; i += 1) {
     blocks[i].style.backgroundColor = "#FF4949";
     var value = getValue(blocks[i]);
+    countComparison();
+    highlightLine("compare");
     await new Promise((resolve) =>
       setTimeout(() => {
         resolve();
@@ -46,6 +49,7 @@ async function linearSearch(num) {
     );
     if (value == num) {
       foundIndex = i;
+      highlightLine("found");
       blocks[i].style.backgroundColor = "#13CE66";
       break;
     }
@@ -53,6 +57,7 @@ async function linearSearch(num) {
   }
   var end = performance.now();
   let time = document.createElement("p");
+  if (foundIndex == -1) highlightLine("missing");
 
   if (foundIndex != -1)
     time.innerHTML = `Element found at index ${foundIndex} <br> Time taken: ${
@@ -85,6 +90,7 @@ async function binarySearch(num) {
   searchInput.style.border = "";
 
   await quickSort(1);
+  startRun("binary");
   let blocks = document.querySelectorAll(".block");
   blocks.forEach(function (el, index) {
     blocks[index].style.backgroundColor = "#58b7ff";
@@ -109,6 +115,9 @@ async function binarySearch(num) {
     blocks[l].style.backgroundColor = "#FF4949";
     blocks[r].style.backgroundColor = "#FF4949";
     var m = Math.floor(l + (r - l) / 2);
+    await step("mid", 150);
+    countComparison();
+    highlightLine("equal");
     await new Promise((resolve) =>
       setTimeout(() => {
         resolve();
@@ -117,6 +126,7 @@ async function binarySearch(num) {
     if (getValue(blocks[m]) == num) {
       blocks[m].style.backgroundColor = "#13CE66";
       foundIndex = m;
+      highlightLine("found");
       if (m == l && m != r) blocks[r].style.backgroundColor = "#58b7ff";
       if (m == r && m != l) blocks[l].style.backgroundColor = "#58b7ff";
       if (m != r && m != l) {
@@ -125,16 +135,21 @@ async function binarySearch(num) {
       }
       break;
     }
+    countComparison();
+    await step("less", 150);
     if (getValue(blocks[m]) < num) {
+      await step("right", 150);
       blocks[l].style.backgroundColor = "#58b7ff";
       l = m + 1;
     } else {
+      await step("left", 150);
       blocks[r].style.backgroundColor = "#58b7ff";
       r = m - 1;
     }
   }
   var end = performance.now();
   let time = document.createElement("p");
+  if (foundIndex == -1) highlightLine("missing");
 
   if (foundIndex != -1)
     time.innerHTML = `Element found at index ${foundIndex} <br> Time taken: ${(

@@ -53,9 +53,38 @@
 	</section>
 	<section id="warning"></section>
 	<section id="data-container"></section>
-	<section id="result" class="resultStyle"></section>
+	<div id="run-status">
+		<section id="result" class="resultStyle"></section>
+		<dl id="stats">
+			<div class="stat">
+				<dt>Comparisons</dt>
+				<dd id="comparisonCount">0</dd>
+			</div>
+			<div class="stat">
+				<dt>Swaps</dt>
+				<dd id="swapCount">0</dd>
+			</div>
+		</dl>
+	</div>
+	<section id="info-panel" aria-labelledby="infoName">
+		<div class="info-about">
+			<h2 id="infoName">How it works</h2>
+			<p id="infoDescription">Run an algorithm to see what it does, how it scales and which step it is on.</p>
+			<dl class="complexity">
+				<div><dt>Best</dt><dd data-complexity="best"></dd></div>
+				<div><dt>Average</dt><dd data-complexity="average"></dd></div>
+				<div><dt>Worst</dt><dd data-complexity="worst"></dd></div>
+				<div><dt>Space</dt><dd data-complexity="space"></dd></div>
+			</dl>
+		</div>
+		<div class="info-code">
+			<pre id="pseudocode"></pre>
+			<p class="info-hint">Lower the sorting speed to follow each line.</p>
+		</div>
+	</section>
 
 	<script src="src/utilityFunctions.js" defer></script>
+	<script src="src/insights.js" defer></script>
 	<script src="src/quicksort.js" defer></script>
 	<script src="src/cocktailsort.js" defer></script>
 	<script src="src/insertionsort.js" defer></script>

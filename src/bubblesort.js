@@ -24,6 +24,7 @@
     }
 
     disableMenu();
+    startRun("bubble");
 
     const result = document.getElementById("result");
     result.innerHTML = "";
@@ -42,16 +43,21 @@
       const start = performance.now();
 
       for (let i = 0; i < blocks.length - 1; i += 1) {
+        await step("outer");
+
         for (let j = 0; j < blocks.length - i - 1; j += 1) {
           blocks[j].style.backgroundColor = "#FF4949";
           blocks[j + 1].style.backgroundColor = "#FF4949";
 
+          countComparison();
+          await step("compare");
           await new Promise((resolve) => setTimeout(resolve, 0.1 * delay));
 
           const value1 = getValue(blocks[j]);
           const value2 = getValue(blocks[j + 1]);
 
           if (value1 > value2) {
+            highlightLine("swap");
             await swap(blocks[j], blocks[j + 1]);
             blocks = document.querySelectorAll(".block");
           }
@@ -63,6 +69,7 @@
         blocks[blocks.length - i - 1].style.backgroundColor = "#13CE66";
       }
 
+      highlightLine(null);
       blocks[0].style.backgroundColor = "#13CE66";
       res.innerHTML += " Sorting Complete!!";
 
