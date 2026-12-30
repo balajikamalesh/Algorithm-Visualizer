@@ -194,17 +194,22 @@ p, h3 {
   display: none;
 }
 
-/* The player places each bar with translateX, so a swap glides into place */
+/* The player places each bar with translateX, so a swap glides into place.
+   #data-container is flipped, so "bottom" here is the top edge on screen. */
 .block {
+  --bar-color: #58b7ff;
   position: absolute;
   top: 0;
   left: 0;
   border: solid transparent;
   border-width: 0 0.5px;
-  background-color: #58b7ff;
+  background-color: var(--bar-color);
+  /* A translucent shade over the colour, so state changes can still fade */
+  background-image: linear-gradient(to bottom, rgb(0 0 0 / 22%), rgb(255 255 255 / 28%));
   background-clip: padding-box;
   transition: transform var(--move-duration, 0ms) ease,
-    background-color var(--move-duration, 0ms) ease;
+    background-color var(--move-duration, 0ms) ease,
+    box-shadow var(--move-duration, 0ms) ease;
 }
 
 .dense .block {
@@ -212,13 +217,18 @@ p, h3 {
 }
 
 .block[data-state="active"] {
+  --bar-color: #ff4949;
+}
+
+.block[data-state="active"],
+.block[data-state="found"] {
   z-index: 1;
-  background-color: #ff4949;
+  box-shadow: 0 0 14px var(--bar-color);
 }
 
 .block[data-state="sorted"],
 .block[data-state="found"] {
-  background-color: #13ce66;
+  --bar-color: #13ce66;
 }
 
 #playback {
