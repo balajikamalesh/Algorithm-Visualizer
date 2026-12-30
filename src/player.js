@@ -40,6 +40,8 @@ let resumeAfterScrub = false;
 algorithmButtons.forEach((button) => {
   button.addEventListener("click", () => startAlgorithm(button.dataset.algorithm));
 });
+// Pressing Enter in the search box would otherwise submit the form and reload the page
+searchInput.form.addEventListener("submit", (event) => event.preventDefault());
 playButton.addEventListener("click", () => (playing ? pause() : play()));
 stepBackButton.addEventListener("click", () => stepBy(-1));
 stepForwardButton.addEventListener("click", () => stepBy(1));
