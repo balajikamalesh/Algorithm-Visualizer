@@ -7,6 +7,9 @@ A lightweight, browser-based visualizer that demonstrates common sorting and sea
 ## Features ✅
 
 - Visualizes multiple algorithms: Bubble Sort, Cocktail Sort, Insertion Sort, Selection Sort, Quick Sort, and Searching.
+- Algorithm picker grouped into sorts and searches, usable from the keyboard.
+- Light and dark themes that follow your system, with a toggle that remembers your choice.
+- Layout that adapts from phones to wide screens.
 - Interactive slider to control array size and animation speed.
 - Step-by-step visual animation of comparisons and swaps.
 - Playback controls: play, pause, step forward and back, and a scrubber.
@@ -30,9 +33,9 @@ Open `index.html` in your browser (double-click or serve with a simple HTTP serv
 ## Project Structure 🔧
 
 - `index.html` — main page and UI
-- `styles.css` — styling for the visualizer
 - `assets/` — static assets (icons, images)
 - `src/` — algorithm implementations and UI scripts
+  - `styles.css` — styling for the visualizer
   - `bubblesort.js`
   - `cocktailsort.js`
   - `insertionsort.js`
@@ -43,6 +46,7 @@ Open `index.html` in your browser (double-click or serve with a simple HTTP serv
   - `searching.js`
   - `selectionsort.js`
   - `sliderEvent.js`
+  - `theme.js` — light/dark toggle
   - `utilityFunctions.js`
 
 ---
@@ -61,7 +65,7 @@ Option 2 — Serve with a simple HTTP server
 1. Use the sliders to set the array size and speed.
 2. Click an algorithm to run it. For a search, enter a number first.
 3. Pause, step through or drag the scrubber to move to any point in the run.
-4. Click **Randomize Array** to start again with new data.
+4. Click **Randomize** to start again with new data.
 
 ---
 

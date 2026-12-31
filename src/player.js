@@ -9,6 +9,17 @@ const RECORDERS = {
   binary: recordBinarySearch,
 };
 
+// Tiny bar charts for the picker; the lit bars hint at what each algorithm looks at
+const ALGORITHM_ICONS = {
+  bubble: { heights: [45, 90, 60, 30, 100], lit: [1, 2] }, // neighbours
+  selection: { heights: [70, 100, 25, 85, 50], lit: [2] }, // the smallest
+  quick: { heights: [45, 30, 60, 100, 80], lit: [2] }, // the pivot
+  insertion: { heights: [35, 60, 85, 45, 70], lit: [3] }, // the next to insert
+  cocktail: { heights: [25, 70, 50, 80, 100], lit: [0, 4] }, // both ends
+  linear: { heights: [60, 35, 80, 50, 95], lit: [0] }, // from the start
+  binary: { heights: [20, 40, 60, 80, 100], lit: [2] }, // the middle
+};
+
 const MIN_STEPS_PER_SECOND = 2;
 const MAX_STEPS_PER_SECOND = 350;
 const MAX_SEARCH_STEPS_PER_SECOND = 6; // searches take few steps, so keep each one visible
@@ -42,6 +53,7 @@ let resumeAfterScrub = false;
 let waveAnimations = [];
 
 algorithmButtons.forEach((button) => {
+  decorateAlgorithmButton(button);
   button.addEventListener("click", () => startAlgorithm(button.dataset.algorithm));
 });
 // Pressing Enter in the search box would otherwise submit the form and reload the page
@@ -64,6 +76,34 @@ scrubber.addEventListener("change", () => {
   }
   resumeAfterScrub = false;
 });
+
+// Adds the bar icon and average time to a button that starts as just a name
+function decorateAlgorithmButton(button) {
+  const key = button.dataset.algorithm;
+  const { name, complexity } = ALGORITHM_INFO[key];
+  const { heights, lit } = ALGORITHM_ICONS[key];
+
+  const icon = document.createElement("span");
+  icon.className = "algorithm-icon";
+  heights.forEach((height, index) => {
+    const bar = document.createElement("span");
+    bar.style.height = `${height}%`;
+    bar.style.setProperty("--order", index);
+    bar.classList.toggle("lit", lit.includes(index));
+    icon.append(bar);
+  });
+
+  const cost = document.createElement("span");
+  cost.className = "algorithm-cost";
+  cost.textContent = complexity.average;
+
+  const label = document.createElement("span");
+  label.className = "algorithm-name";
+  label.textContent = button.textContent;
+
+  button.replaceChildren(icon, cost, label);
+  button.setAttribute("aria-label", `${name}, average time ${complexity.average}`);
+}
 
 // Called whenever a new set of bars is generated
 function loadBars(newBars) {
@@ -94,7 +134,7 @@ function startAlgorithm(key) {
 
   const target = searchInput.value === "" ? null : Number(searchInput.value);
   const missingTarget = isSearch && target === null;
-  searchInput.style.border = missingTarget ? "1px solid red" : "";
+  searchInput.setAttribute("aria-invalid", missingTarget);
   if (missingTarget) {
     searchInput.focus();
     return;
@@ -126,7 +166,13 @@ function startAlgorithm(key) {
 
   run = { name, steps: recorder.steps, phases: recorder.phases, result };
   setSelectedAlgorithm(key);
+
+  // Playing disables the picker, which would drop keyboard focus, so hand it to Pause
+  const startedFromPicker = [...algorithmButtons].includes(document.activeElement);
   play();
+  if (startedFromPicker) {
+    playButton.focus({ preventScroll: true });
+  }
 }
 
 function play() {
@@ -334,7 +380,7 @@ function updateControls() {
   playButton.title = playLabel;
   playButton.classList.toggle("is-playing", playing);
 
-  let message = "";
+  let message = "Choose an algorithm to start.";
   if (run) {
     message = atEnd ? run.result : `${run.name}: ${playing ? "running" : "paused"}`;
   }
@@ -357,6 +403,10 @@ function countsBefore(phase) {
 
 function setSelectedAlgorithm(key) {
   algorithmButtons.forEach((button) => {
-    button.classList.toggle("highlight", button.dataset.algorithm === key);
+    if (button.dataset.algorithm === key) {
+      button.setAttribute("aria-current", "true");
+    } else {
+      button.removeAttribute("aria-current");
+    }
   });
 }
