@@ -10,6 +10,7 @@ A lightweight, browser-based visualizer that demonstrates common sorting and sea
 - Interactive slider to control array size and animation speed.
 - Step-by-step visual animation of comparisons and swaps.
 - Playback controls: play, pause, step forward and back, and a scrubber.
+- Bars glide when shuffled or resized, and a wave marks a finished sort. Both are skipped if your system asks for reduced motion.
 - Live comparison and swap counts.
 - Info panel with a description, complexity and pseudocode that highlights the current line.
 - No build tooling — works in any modern browser.

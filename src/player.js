@@ -13,6 +13,8 @@ const MIN_STEPS_PER_SECOND = 2;
 const MAX_STEPS_PER_SECOND = 350;
 const MAX_SEARCH_STEPS_PER_SECOND = 6; // searches take few steps, so keep each one visible
 const MANUAL_STEP_DURATION = 250; // ms
+const WAVE_SWEEP = 600; // ms for the finish wave to cross all the bars
+const WAVE_BAR_DURATION = 350; // ms each bar takes to rise and settle
 
 const barContainer = document.getElementById("data-container");
 const playButton = document.getElementById("playPause");
@@ -24,6 +26,7 @@ const speedSlider = document.getElementById("changeSpeed");
 const searchInput = document.getElementById("search");
 const runMessage = document.getElementById("result");
 const algorithmButtons = document.querySelectorAll(".algorithmButton");
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 let bars = []; // bar elements in their current left-to-right order
 let run = null; // { name, steps, phases, result }
@@ -36,6 +39,7 @@ let shownPhase = null;
 let playing = false;
 let frameRequest = null;
 let resumeAfterScrub = false;
+let waveAnimations = [];
 
 algorithmButtons.forEach((button) => {
   button.addEventListener("click", () => startAlgorithm(button.dataset.algorithm));
@@ -70,6 +74,7 @@ function loadBars(newBars) {
 
 function unloadRun() {
   pause();
+  cancelFinishWave();
   run = null;
   position = 0;
   comparisons = 0;
@@ -97,6 +102,8 @@ function startAlgorithm(key) {
 
   unloadRun();
   bars.forEach((bar, index) => paintBar(index));
+  // Settle any shuffle still in progress so the run starts from a still picture
+  barContainer.getAnimations({ subtree: true }).forEach((animation) => animation.finish());
 
   const values = bars.map(getValue);
 
@@ -153,6 +160,9 @@ function play() {
 
     if (position === run.steps.length) {
       pause();
+      if (!ALGORITHM_INFO[currentPhase().algorithm].isSearch) {
+        playFinishWave();
+      }
       return;
     }
     frameRequest = requestAnimationFrame(onFrame);
@@ -192,6 +202,7 @@ function stepsPerSecond() {
 
 // Moves to any point in the run by applying or undoing the steps in between
 function seek(target) {
+  cancelFinishWave();
   const goal = Math.min(Math.max(target, 0), run.steps.length);
   if (Math.abs(goal - position) > 1 && !playing) {
     setMoveDuration(0);
@@ -275,9 +286,29 @@ function paintBar(index, step) {
   bar.style.transform = `translateX(${index * 100}%)`;
 }
 
+// Sweeps a brighter green across the bars, left to right
+function playFinishWave() {
+  if (reducedMotion.matches) {
+    return;
+  }
+
+  waveAnimations = bars.map((bar, index) =>
+    bar.animate([{ offset: 0.5, backgroundColor: "#7dffb5", scale: "1 1.08" }], {
+      duration: WAVE_BAR_DURATION,
+      delay: (index / bars.length) * WAVE_SWEEP,
+      easing: "ease-in-out",
+    })
+  );
+}
+
+function cancelFinishWave() {
+  waveAnimations.forEach((animation) => animation.cancel());
+  waveAnimations = [];
+}
+
 function setMoveDuration(milliseconds) {
   // Below about two frames a transition only blurs the movement
-  const duration = milliseconds < 32 ? 0 : milliseconds;
+  const duration = reducedMotion.matches || milliseconds < 32 ? 0 : milliseconds;
   barContainer.style.setProperty("--move-duration", `${duration}ms`);
 }
 

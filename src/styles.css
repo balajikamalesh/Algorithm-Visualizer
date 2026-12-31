@@ -207,7 +207,10 @@ p, h3 {
   /* A translucent shade over the colour, so state changes can still fade */
   background-image: linear-gradient(to bottom, rgb(0 0 0 / 22%), rgb(255 255 255 / 28%));
   background-clip: padding-box;
+  transform-origin: top; /* the base of the bar on screen */
   transition: transform var(--move-duration, 0ms) ease,
+    width var(--move-duration, 0ms) ease,
+    height var(--move-duration, 0ms) ease,
     background-color var(--move-duration, 0ms) ease,
     box-shadow var(--move-duration, 0ms) ease;
 }
