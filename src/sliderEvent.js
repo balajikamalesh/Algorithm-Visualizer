@@ -3,6 +3,7 @@ const container = document.getElementById("data-container");
 const warningContainer = document.getElementById("warning");
 
 const REARRANGE_DURATION = 450; // ms
+const TALLEST_BAR = 92; // % of the stage, leaving room for the finish wave
 
 let dataset = [];
 
@@ -24,11 +25,8 @@ function debounce(func, delay) {
 }
 
 function generateBlockUtil() {
-  warningContainer.innerHTML = '';
-
-  if (slider.value > 150) {
-    showWarning("Dataset size is very high. Quick sort recommended!");
-  }
+  warningContainer.textContent =
+    slider.value > 150 ? "Large array: quick sort is recommended." : "";
 
   generateBlocks(Number(slider.value));
 }
@@ -55,8 +53,9 @@ function generateBlocks(num = 45) {
   container.getBoundingClientRect(); // lay out new bars at zero height so they grow from there
 
   setMoveDuration(REARRANGE_DURATION);
-  const heightMultiplier = calculateHeightMultiplier(num);
-  blocks.forEach((block) => setBlockStyles(block, getValue(block), heightMultiplier));
+  blocks.forEach((block) =>
+    setBlockStyles(block, (getValue(block) / dataset.length) * TALLEST_BAR)
+  );
   loadBars(blocks);
 }
 
@@ -65,27 +64,13 @@ function createBlock(value, index) {
   const block = document.createElement("div");
   block.classList.add("block");
   block.setAttribute("block-value", value);
-  setBlockStyles(block, value, 0);
+  setBlockStyles(block, 0);
   block.style.transform = `translateX(${index * 100}%)`;
   return block;
 }
 
-function calculateHeightMultiplier(num) {
-  if (num < 40) return 7;
-  else if (num < 100) return 3;
-  else if (num < 200) return 1.35;
-  else if (num < 300) return 0.9;
-  else if (num < 400) return 0.6;
-  else return 0.5;
-}
-
-function setBlockStyles(block, value, heightMultiplier) {
-  block.style.height = `${value * heightMultiplier}px`;
+// Heights are a share of the stage, so the bars scale with the window
+function setBlockStyles(block, height) {
+  block.style.height = `${height}%`;
   block.style.width = `${100 / dataset.length}%`;
-}
-
-function showWarning(message) {
-  const res = document.createElement('h3');
-  res.innerHTML = `Warning: ${message}`;
-  warningContainer.appendChild(res);
 }

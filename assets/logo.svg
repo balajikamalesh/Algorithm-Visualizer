@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Bars mid-sort, in the app's colours: red is being compared, green is in place -->
+  <path fill="#58b7ff" d="M3 19h5v10H3zM17 14h5v15h-5z" />
+  <path fill="#ff4949" d="M10 9h5v20h-5z" />
+  <path fill="#13ce66" d="M24 3h5v26h-5z" />
+</svg>
